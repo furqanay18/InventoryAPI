@@ -8,7 +8,7 @@ const { calculateRemaining, ValidationError } = require('../stock');
 describe('calculateRemaining', () => {
   test('valid case: quantity 100, sold 30 gives remaining 70', () => {
     // INTENTIONAL FAILURE FOR DEVOPS DEMONSTRATION
-    assert.strictEqual(calculateRemaining(100, 30), 999);
+    assert.strictEqual(calculateRemaining(100, 30), 70);
   });
 
   test('invalid case: quantity 10, sold 15 throws a validation error', () => {
