@@ -1,8 +1,52 @@
 const express = require('express');
+const promClient = require('prom-client');
 const { calculateRemaining, ValidationError } = require('./stock');
 
 const PORT = 3000;
 const app = express();
+const register = new promClient.Registry();
+
+promClient.collectDefaultMetrics({ register });
+
+const httpRequestsTotal = new promClient.Counter({
+  name: 'http_requests_total',
+  help: 'Total number of HTTP requests.',
+  labelNames: ['method', 'route', 'status_code'],
+  registers: [register],
+});
+
+const httpRequestDuration = new promClient.Histogram({
+  name: 'http_request_duration_seconds',
+  help: 'Duration of HTTP requests in seconds.',
+  labelNames: ['method', 'route'],
+  registers: [register],
+});
+
+app.use((req, res, next) => {
+  if (req.path === '/metrics') {
+    return next();
+  }
+
+  const endRequestTimer = httpRequestDuration.startTimer();
+
+  res.on('finish', () => {
+    const route = req.route ? req.route.path : 'unmatched';
+
+    httpRequestsTotal.inc({
+      method: req.method,
+      route,
+      status_code: String(res.statusCode),
+    });
+    endRequestTimer({ method: req.method, route });
+  });
+
+  next();
+});
+
+app.get('/metrics', async (req, res) => {
+  res.set('Content-Type', register.contentType);
+  res.end(await register.metrics());
+});
 
 // Parse JSON request bodies into req.body.
 app.use(express.json());
