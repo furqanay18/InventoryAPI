@@ -1,3 +1,4 @@
+
 const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert');
 
@@ -6,7 +7,8 @@ const { calculateRemaining, ValidationError } = require('../stock');
 
 describe('calculateRemaining', () => {
   test('valid case: quantity 100, sold 30 gives remaining 70', () => {
-    assert.strictEqual(calculateRemaining(100, 30), 70);
+    // INTENTIONAL FAILURE FOR DEVOPS DEMONSTRATION
+    assert.strictEqual(calculateRemaining(100, 30), 999);
   });
 
   test('invalid case: quantity 10, sold 15 throws a validation error', () => {
@@ -24,7 +26,6 @@ describe('HTTP API', () => {
   let baseUrl;
 
   before(async () => {
-    // Port 0 picks any free port, so tests work even if port 3000 is in use.
     await new Promise((resolve) => {
       server = app.listen(0, resolve);
     });
@@ -36,7 +37,6 @@ describe('HTTP API', () => {
     server.closeAllConnections();
   });
 
-  // Sends a raw string body to POST /stock.
   function postStock(body) {
     return fetch(`${baseUrl}/stock`, {
       method: 'POST',
@@ -63,7 +63,6 @@ describe('HTTP API', () => {
     });
   });
 
-  // Each entry: [description, request body, expected error message]
   const invalidCases = [
     ['sold exceeds quantity', '{"quantity": 10, "sold": 15}', 'sold cannot exceed quantity'],
     ['quantity is missing', '{"sold": 5}', 'quantity is required'],
