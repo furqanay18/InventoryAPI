@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# npm debug logs and other logs
+npm-debug.log*
+*.log
+
+# Generated files
+coverage/
+.npm/
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
